@@ -103,16 +103,11 @@ button{font:inherit;color:inherit}
 .w-o{fill:var(--card);stroke:var(--line);stroke-width:2}
 .w-i{fill:var(--wc)}
 .w-out text{fill:var(--ink);font-size:21px}
-.w-ring{transform-box:view-box;transform-origin:200px 200px;transform:rotate(var(--rot,0deg));transition:transform .34s cubic-bezier(.3,.8,.3,1)}
-.w-ring text{fill:var(--won);font-size:21px;font-weight:700;transform-box:fill-box;transform-origin:center;transform:rotate(calc(-1 * var(--rot,0deg)));transition:transform .34s cubic-bezier(.3,.8,.3,1)}
-.nt .w-ring,.nt .w-ring text{transition:none}
-.w-hl{transform-box:view-box;transform-origin:200px 200px;transform:rotate(var(--hl,0deg));transition:transform .3s}
+.w-ring text{fill:var(--won);font-size:21px;font-weight:700}
 .w-hl rect{fill:none;stroke:var(--bg);stroke-width:9}.w-hl rect+rect{stroke:var(--ink);stroke-width:3.5}
 .w-c{fill:var(--bg);stroke:var(--line);stroke-width:2}
 .wsvg .w-lab{fill:var(--mute);font:600 16px var(--fh)}
 .wsvg .w-num{fill:var(--ink);font:800 78px var(--fh);font-stretch:125%}
-.deco .w-ring{animation:spin 90s linear infinite}.deco .w-ring text{animation:unspin 90s linear infinite}
-@keyframes spin{to{transform:rotate(-360deg)}}@keyframes unspin{to{transform:rotate(360deg)}}
 .tape{--fs:26px;position:relative;background:var(--paper);color:var(--pink);font:600 var(--fs)/1.3 var(--fm);letter-spacing:.06em;padding:1.05em .8em .55em;border-radius:3px;box-shadow:0 1px 0 #0000001a,0 16px 32px -20px #000a;overflow-wrap:anywhere;transition:box-shadow .3s}
 .tape::before{content:"";position:absolute;left:.8em;right:.8em;top:.42em;height:.26em;background:radial-gradient(circle,#0000002e 45%,transparent 52%) 0 0/.72em .26em repeat-x}
 .tape .w{display:inline-block;white-space:nowrap}
@@ -278,8 +273,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
 .lock{display:inline-grid;flex:none;width:30px;height:36px;color:var(--ink);vertical-align:middle}
 .lock svg{width:100%;height:100%;overflow:visible}
 .lock .kh{fill:var(--bg)}
-.lock .sh{transform-box:view-box;transform-origin:34px 26px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
-.lock.open{color:var(--tc)}.lock.open .sh{transform:translateY(-8px) rotate(30deg)}
+.lock.open{color:var(--tc)}
 .lock.big{width:84px;height:100px;transition:color .3s}
 .lock.shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-7px) rotate(-6deg)}40%,80%{transform:translateX(7px) rotate(6deg)}}
@@ -713,19 +707,29 @@ function makeWheel(box, opt = {}) {
     '<g class="w-hl" style="display:none"><rect x="182" y="8" width="36" height="92" rx="18"/><rect x="182" y="8" width="36" height="92" rx="18"/></g>' +
     '<circle class="w-c" cx="200" cy="200" r="99"/>' + (deco ? '' : '<text class="w-lab" x="200" y="158">setting</text><text class="w-num" x="200" y="214">0</text>') + '</svg>';
   const svg = box.firstElementChild, ring = $('.w-ring', svg), hlg = $('.w-hl', svg), numEl = $('.w-num', svg);
+  const letters = $$('text', ring).map(t => [t, t.getAttribute('x'), t.getAttribute('y')]);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, tw = 0;
+  const setRot = d => { cur = d; ring.setAttribute('transform', 'rotate(' + d + ' 200 200)'); for (const [t, x, y] of letters) t.setAttribute('transform', 'rotate(' + (-d) + ' ' + x + ' ' + y + ')'); };
+  const spinTo = (to, instant) => {
+    cancelAnimationFrame(tw);
+    if (instant || still || document.hidden) { setRot(to); return; }
+    const from = cur, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - p, 3); setRot(from + (to - from) * e); if (p < 1) tw = requestAnimationFrame(step); };
+    tw = requestAnimationFrame(step);
+  };
+  if (deco && !still) { let last = performance.now(); const loop = t => { setRot(cur - (t - last) * 360 / 90000); last = t; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   const api = {
     off: false, svg,
     k: () => mod(pos),
     set(k, instant) { let d = mod(k - mod(pos)); if (d > 13) d -= 26; if (!d) return; pos += d; draw(instant); },
     turn(d) { if (api.off) return; pos += d; draw(); if (opt.onTurn) opt.onTurn(mod(pos)); },
-    hl(i) { if (i === hl) return; hl = i; if (i == null || i < 0) hlg.style.display = 'none'; else { hlg.style.display = ''; hlg.style.setProperty('--hl', (i * STEP) + 'deg'); } }
+    hl(i) { if (i === hl) return; hl = i; if (i == null || i < 0) hlg.style.display = 'none'; else { hlg.style.display = ''; hlg.setAttribute('transform', 'rotate(' + (i * STEP) + ' 200 200)'); } }
   };
   function draw(instant) {
-    if (instant) svg.classList.add('nt');
-    ring.style.setProperty('--rot', (-pos * STEP) + 'deg');
+    spinTo(-pos * STEP, instant);
     if (numEl) numEl.textContent = mod(pos);
     if (!deco) svg.setAttribute('aria-valuenow', mod(pos));
-    if (instant) { svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.remove('nt')); }
   }
   if (!deco) {
     let drag = null;
@@ -1015,8 +1019,13 @@ function scramble(el, text, ms) {
 }
 function unlock(lockEl, textEl, text, id) {
   if (L.anim === id) { if (!textEl._anim) setText(textEl, text); return; }
-  L.anim = id; lockEl.classList.remove('open'); void lockEl.offsetWidth;
-  setTimeout(() => lockEl.classList.add('open'), 250);
+  L.anim = id; lockEl.classList.remove('open');
+  const sh = $('.sh', lockEl); sh.removeAttribute('transform');
+  setTimeout(() => {
+    lockEl.classList.add('open');
+    const t0 = performance.now(), step = t => { const p = Math.min(1, (t - t0) / 500), e = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2); sh.setAttribute('transform', 'translate(0 ' + (-8 * e) + ') rotate(' + (30 * e) + ' 34 26)'); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }, 250);
   scramble(textEl, text, 1300);
 }
 let flashT = 0;
