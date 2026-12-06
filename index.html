@@ -306,6 +306,15 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
 .vrow{display:flex;gap:10px;flex-wrap:wrap}
 .vrow input{flex:1 1 260px;min-height:62px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 clamp(18px,1.8vw,24px) var(--fm);letter-spacing:.08em;text-transform:uppercase}
 .vrow input:focus{border-color:var(--tc);outline:none}
+:root{--green:light-dark(#1e9e57,#3ccf7e)}
+.vrow input.dec{border-color:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 25%,transparent)}
+.btn.dec{position:relative;overflow:hidden;isolation:isolate;border-color:var(--green);color:var(--green)}
+.btn.dec.run{color:#fff}
+.btn.dec.run::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--green);transform-origin:left;animation:sweep var(--dur,3s) linear both}
+@keyframes sweep{from{transform:scaleX(0)}}
+.w-out text{transition:fill .25s,font-size .25s}
+.w-out text.g{fill:var(--green);font-weight:800}
+.w-out text.gc{fill:var(--green);font-size:28px}
 #tRecv .c{cursor:pointer;border-radius:4px}#tRecv .c.sel{background:var(--recv);color:#fff}
 .freq{display:grid;gap:6px}
 .frow{display:grid;grid-template-columns:2ch minmax(0,1fr) 2ch;gap:10px;align-items:center;font:700 18px var(--fm)}
@@ -376,6 +385,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
           <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming transmission</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
           <div class="tape" id="tRecv"></div>
           <p class="vhelp">Set the wheel to your key. For each letter on the tape, find it on the <b>inner</b> ring and read the letter <b>outside</b> it. Tap a letter on the tape to highlight it on the wheel.</p>
+          <div><button class="btn dec big" id="vDec" type="button">Decrypt with my wheel</button></div>
           <form class="vrow" id="vForm"><input id="vIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type the decoded order" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit">Unlock</button></form>
           <p class="msg" id="vMsg"></p>
         </div>
@@ -687,7 +697,7 @@ function rd() {
 }
 function local() {
   const r = S.host ? S.host.round : 0;
-  if (L.round !== r) { Object.assign(L, {round: r, order: -1, run: null, jam: 0, msg: '', flashed: false, locked: false, sel: -1}); const vi = $('#vIn'); if (vi) vi.value = ''; if (W) W.set(0, true); }
+  if (L.round !== r) { Object.assign(L, {round: r, order: -1, run: null, jam: 0, msg: '', flashed: false, locked: false, sel: -1, dec: false}); if (W) W.mark([]); const vi = $('#vIn'); if (vi) vi.value = ''; if (W) W.set(0, true); }
   return L;
 }
 function outcome(R) {
@@ -717,7 +727,7 @@ function makeWheel(box, opt = {}) {
     '<g class="w-hl" style="display:none"><rect x="182" y="8" width="36" height="92" rx="18"/><rect x="182" y="8" width="36" height="92" rx="18"/></g>' +
     '<circle class="w-c" cx="200" cy="200" r="99"/>' + (deco ? '' : '<text class="w-lab" x="200" y="158">setting</text><text class="w-num" x="200" y="214">0</text>') + '</svg>';
   const svg = box.firstElementChild, ring = $('.w-ring', svg), hlg = $('.w-hl', svg), numEl = $('.w-num', svg);
-  const letters = $$('text', ring).map(t => [t, t.getAttribute('x'), t.getAttribute('y')]);
+  const letters = $$('text', ring).map(t => [t, t.getAttribute('x'), t.getAttribute('y')]), outs = $$('.w-out text', svg);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, tw = 0;
   const setRot = d => { cur = d; ring.setAttribute('transform', 'rotate(' + d + ' 200 200)'); for (const [t, x, y] of letters) t.setAttribute('transform', 'rotate(' + (-d) + ' ' + x + ' ' + y + ')'); };
@@ -734,6 +744,7 @@ function makeWheel(box, opt = {}) {
     k: () => mod(pos),
     set(k, instant) { let d = mod(k - mod(pos)); if (d > 13) d -= 26; if (!d) return; pos += d; draw(instant); },
     turn(d) { if (api.off) return; pos += d; draw(); if (opt.onTurn) opt.onTurn(mod(pos)); },
+    mark(list, cur) { outs.forEach((t, i) => { t.classList.toggle('g', list.includes(i)); t.classList.toggle('gc', i === cur); }); },
     hl(i) { if (i === hl) return; hl = i; if (i == null || i < 0) hlg.style.display = 'none'; else { hlg.style.display = ''; hlg.setAttribute('transform', 'rotate(' + (i * STEP) + ' 200 200)'); } }
   };
   function draw(instant) {
@@ -870,7 +881,7 @@ function renderRound() {
 }
 
 function renderTeam() {
-  if (!W) W = makeWheel($('#wTeam'), {onTurn: paint});
+  if (!W) W = makeWheel($('#wTeam'), {onTurn: () => { W.mark([]); paint(); }});
   const h = S.host, info = ROLES[role], loc = local(), knows = role !== 'codebreakers';
   setText($('#tName'), info.name); setText($('#tMission'), info.mission);
   setText($('#tKey'), h ? (knows ? String(h.key) : '?') : '–');
@@ -883,7 +894,7 @@ function renderTeam() {
     for (const id of ['pSend', 'pRecv', 'pBrk', 'tOut']) $('#' + id).hidden = true;
     W.off = true; return;
   }
-  wait.hidden = true; W.off = false;
+  wait.hidden = true; W.off = !!L.dec;
   const R = rd();
   $('#pSend').hidden = role !== 'senders'; $('#pRecv').hidden = role !== 'recipients'; $('#pBrk').hidden = role !== 'codebreakers';
   if (role === 'senders') rSend(R, loc); else if (role === 'recipients') rRecv(R, loc); else rBrk(R, loc);
@@ -920,7 +931,7 @@ function rRecv(R, loc) {
   if (sel >= 0) { const ch = s.cipher.replace(/ /g, '')[sel]; W.hl(mod(A.indexOf(ch) - W.k() - (s.rotor ? sel : 0))); } else W.hl(-1);
   setText($('#vClock2'), clock);
   setText($('#vMsg'), loc.msg || '');
-  $('#vGo').disabled = !Sync.canWrite;
+  $('#vGo').disabled = !Sync.canWrite || !!L.dec; $('#vDec').disabled = !!L.dec;
 }
 function rBrk(R, loc) {
   const s = R.send, b = R.brk, cracked = !!(s && b && b.cracked), clock = R.phase === 'live' ? fmt(R.left) : '0:00';
@@ -936,7 +947,7 @@ function rBrk(R, loc) {
   const btn = $('#bRun'); btn.disabled = !!run || jam || !Sync.canWrite;
   setText(btn, run ? 'Testing setting ' + run.k + '…' : jam ? 'Bombe jammed…' : 'Test setting ' + k);
   $('#bProg').style.width = run && run.ms ? Math.min(100, (t - run.t0) / run.ms * 100) + '%' : '0%';
-  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Each test takes the Bombe ' + s.test + ' s. Choose your settings wisely.');
+  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Each test takes the Bombe ' + s.test + ' s. It stops by itself on the right setting.');
   setHTML($('#bKeys'), Array.from({length: 25}, (_, i) => '<i class="' + (tested.includes(i + 1) ? 't' : '') + (k === i + 1 ? ' cur' : '') + '">' + (i + 1) + '</i>').join(''));
   const cnt = {}; for (const c of s.cipher) if (c !== ' ') cnt[c] = (cnt[c] || 0) + 1;
   const top = Object.entries(cnt).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 5), mx = top.length ? top[0][1] : 1;
@@ -947,7 +958,7 @@ function rBrk(R, loc) {
     if (open) { setText(cr, 'Crib: intelligence says the message starts with ' + s.plain[0] + '. Turn the wheel until the highlighted window shows ' + s.plain[0] + ' outside and ' + s.cipher[0] + ' inside, then test that setting.'); W.hl(A.indexOf(s.plain[0])); }
     else { setText(cr, 'A crib (a guessed piece of the message) arrives in ' + fmt(s.crib - R.el) + '.'); W.hl(guess); }
   } else { cr.hidden = true; W.hl(guess); }
-  setHTML($('#bLog'), tested.length ? [...tested].reverse().map(t => '<li><b>' + t + '</b><code>' + esc(crypt(s.cipher, t, s.rotor, -1)) + '</code><button type="button" class="btn sm" data-k="' + t + '"' + (jam ? ' disabled' : '') + '>That’s it</button></li>').join('') : '<li class="empty">Nothing tested yet. Turn the wheel, test a setting, and look for real words.</li>');
+  setHTML($('#bLog'), tested.length ? [...tested].reverse().map(t => '<li><b>' + t + '</b><code>' + esc(crypt(s.cipher, t, s.rotor, -1)) + '</code></li>').join('') : '<li class="empty">Nothing tested yet. Turn the wheel and test settings. The Bombe stops by itself when it hits the right one.</li>');
 }
 
 /* ---------- actions ---------- */
@@ -974,6 +985,22 @@ $('#sGo').onclick = () => {
   const doc = {round: R.r, plain, key: R.h.key, rotor: cf.rotor, dur: cf.dur, crib: cf.crib, test: cf.test, sentAt: now()};
   tx('send', cur => cur && cur.round === R.r ? undefined : doc);  // first phone to transmit wins
 };
+$('#vDec').onclick = () => {
+  const R = rd(); if (!R || !R.send || L.dec || L.locked) return;
+  const s = R.send, k = W.k(), ct = s.cipher, n = ct.replace(/ /g, '').length, gap = 240, inp = $('#vIn'), btn = $('#vDec'), round = R.r;
+  L.dec = true; W.off = true; btn.style.setProperty('--dur', (n * gap) + 'ms'); btn.classList.add('run'); inp.classList.add('dec');
+  let i = 0, li = 0, out = ''; const marks = []; inp.value = ''; W.mark([]);
+  const done = () => { L.dec = false; W.off = false; btn.classList.remove('run'); inp.classList.remove('dec'); L.sel = -1; W.mark(marks); paint(); };
+  const step = () => {
+    if (L.round !== round || L.locked) { done(); return; }
+    while (i < ct.length && ct[i] === ' ') { out += ' '; i++; }
+    if (i >= ct.length) { inp.value = out; done(); return; }
+    const p = mod(A.indexOf(ct[i]) - k - (s.rotor ? li : 0)); i++;
+    out += A[p]; inp.value = out; marks.push(p); W.mark(marks, p); L.sel = li; li++; paint();
+    setTimeout(step, gap);
+  };
+  step();
+};
 $('#tRecv').onclick = e => { const c = e.target.closest('.c'); if (c) { L.sel = +c.dataset.n === L.sel ? -1 : +c.dataset.n; paint(); } };
 $('#vForm').onsubmit = e => {
   e.preventDefault();
@@ -992,7 +1019,8 @@ $('#bRun').onclick = () => {
 function finishRun() {
   const R = rd(), run = L.run; L.run = null;
   if (!R || !R.send || !run) return;
-  brkTx(R, b => { if (!b.tested.includes(run.k)) b.tested.push(run.k); return b; });
+  const hit = run.k === R.send.key, left = R.phase === 'live' ? R.left : 0;  // the Bombe stops by itself on the right setting
+  brkTx(R, b => { if (!b.tested.includes(run.k)) b.tested.push(run.k); if (hit && !b.cracked) { b.cracked = true; b.left = left; } return b; });
 }
 $('#bLog').onclick = e => {
   const btn = e.target.closest('button[data-k]'); if (!btn) return;
