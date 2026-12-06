@@ -90,7 +90,7 @@ button{font:inherit;color:inherit}
     <a class="rc" href="#projector"><h2>Projector</h2><p>For the presenter's laptop: starts a room, shows the join code, runs the round and the debrief.</p><span>Open this view →</span></a>
     <a class="rc senders" data-team href="#senders"><h2>Senders</h2><p>Choose the order, set the wheel to today's key, transmit it to everyone.</p><span>Open this view →</span></a>
     <a class="rc recipients" data-team href="#recipients"><h2>Recipients</h2><p>Hold the key, decode the order, and act on it together at zero.</p><span>Open this view →</span></a>
-    <a class="rc codebreakers" data-team href="#codebreakers"><h2>Codebreakers</h2><p>See every transmission, hold no key. Test settings and beat the clock.</p><span>Open this view →</span></a>
+    <a class="rc codebreakers" data-team href="#codebreakers"><h2>Codebreakers</h2><p>See the message, but no key. Test settings and beat the clock.</p><span>Open this view →</span></a>
   </section>
 </main>
 
@@ -221,7 +221,7 @@ button{font:inherit;color:inherit}
     <section class="stage" data-s="round">
       <div id="rWait" class="stage">
         <h2 class="q" id="rTitle">Round 1</h2>
-        <p class="lede" id="rWaitLine">Waiting for the Senders to transmit…</p>
+        <p class="lede" id="rWaitLine">Waiting for the Senders to send…</p>
         <div class="wgrid">
           <div class="join" id="jBox"><div class="qr" id="qr"></div><div><p class="dim">Scan, or go to</p><b class="jurl" id="jUrl"></b><p class="dim">and enter room</p><b class="jcode" id="jCode"></b></div></div>
           <div class="teams col" id="rTeams"></div>
@@ -267,8 +267,7 @@ button{font:inherit;color:inherit}
 .sheet b{font:800 50px/1 var(--fh);font-stretch:125%}
 .sheet small{font-size:13px;color:#555;text-align:center}
 .sheet.nokey b{color:#b9b4a8}
-button.sheet{border:0;font:inherit;cursor:pointer;transition:transform .15s}
-button.sheet:hover{transform:rotate(0deg) scale(1.03)}
+button.sheet{border:0;font:inherit;cursor:default}
 .sheet .how{margin-top:4px;font-weight:700;color:#17181c;text-decoration:underline;text-underline-offset:3px}
 .lock{display:inline-grid;flex:none;width:30px;height:36px;color:var(--ink);vertical-align:middle}
 .lock svg{width:100%;height:100%;overflow:visible}
@@ -348,7 +347,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
 <main id="team" hidden>
   <header class="tband">
     <div><h1 id="tName">Senders</h1><p id="tMission"></p></div>
-    <button class="sheet" id="tSheet" type="button" aria-haspopup="dialog"><span id="tRn">Today's key</span><b id="tKey">–</b><small id="tKeyNote"></small><small class="how">How was it made? ›</small></button>
+    <button class="sheet" id="tSheet" type="button" aria-haspopup="dialog"><span id="tRn">Today's key</span><b id="tKey">–</b><small id="tKeyNote"></small></button>
   </header>
   <div class="tbody">
     <div class="tleft">
@@ -362,17 +361,16 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
       <section id="pSend" class="tright" hidden>
         <div id="sSteps" class="tright">
           <div class="step"><h3><i>1</i>Choose the order</h3><div class="orders" id="sOrders"></div></div>
-          <div class="step"><h3><i>2</i>Set the wheel to today's key</h3>
-            <p class="chk" id="sChk"></p>
-            <div class="pair"><span>Plain</span><code id="sPlain"></code></div>
-            <div class="pair"><span>Encrypted</span><code id="sCipher"></code></div>
-          </div>
-          <div class="step"><div class="srow3"><h3><i>3</i>Transmit it to everyone</h3><button class="btn solid big" id="sGo" type="button" disabled>Transmit</button></div>
+          <div class="step"><h3><i>2</i>Send it</h3>
+            <p class="chk ok" id="sChk"></p>
+            <div class="pair"><span>Your order</span><code id="sPlain"></code></div>
+            <div class="pair"><span>What everyone sees</span><code id="sCipher"></code></div>
+            <div><button class="btn solid big" id="sGo" type="button" disabled>Send</button></div>
             <p class="msg" id="sMsg"></p>
           </div>
         </div>
         <div id="sDone" class="tright" hidden>
-          <p class="label">Transmitted. Every screen in the room now shows:</p>
+          <p class="label">Sent. Every screen in the room now shows:</p>
           <div class="tape" id="tSend"></div>
           <div class="clock sm"><b id="sClock">0:00</b></div>
           <p class="big-note">Only you and the Recipients know it says <span id="sOrder"></span>.</p>
@@ -380,13 +378,13 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
       </section>
 
       <section id="pRecv" class="tright" hidden>
-        <p class="wait" id="vIdle">No transmission yet. Set your wheel to today's key now so you're ready.</p>
+        <p class="wait" id="vIdle">No message yet. Turn your wheel to today's key now so you're ready.</p>
         <div id="vLive" class="tright">
-          <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming transmission</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
+          <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming message</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
           <div class="tape" id="tRecv"></div>
-          <p class="vhelp">Set the wheel to your key. For each letter on the tape, find it on the <b>inner</b> ring and read the letter <b>outside</b> it. Tap a letter on the tape to highlight it on the wheel.</p>
-          <div><button class="btn dec big" id="vDec" type="button">Decrypt with my wheel</button></div>
-          <form class="vrow" id="vForm"><input id="vIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type the decoded order" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit">Unlock</button></form>
+          <p class="vhelp">Turn the wheel to your key, then press <b>Decrypt</b>. The wheel reads each scrambled letter on the <b>inner</b> ring and swaps it for the letter <b>outside</b> it.</p>
+          <div><button class="btn dec big" id="vDec" type="button">Decrypt</button></div>
+          <form class="vrow" id="vForm"><input id="vIn" readonly tabindex="-1" placeholder="The decoded order appears here" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit" hidden>Unlock</button></form>
           <p class="msg" id="vMsg"></p>
         </div>
         <div id="vDone" class="tright">
@@ -399,9 +397,9 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
       </section>
 
       <section id="pBrk" class="tright" hidden>
-        <p class="wait" id="bIdle">No transmission yet. When one arrives you'll see it, but not the key.</p>
+        <p class="wait" id="bIdle">No message yet. When one is sent you'll see it, but not the key.</p>
         <div id="bLive" class="tright">
-          <div class="trow"><p class="label lockrow"><span class="lock" id="bLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Intercepted transmission</p><div class="clock sm"><b id="bClock">0:00</b></div></div>
+          <div class="trow"><p class="label lockrow"><span class="lock" id="bLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Intercepted message</p><div class="clock sm"><b id="bClock">0:00</b></div></div>
           <div class="tape" id="tBrk"></div>
           <div class="tright" style="gap:10px">
             <div><button class="btn solid big" id="bRun" type="button">Test setting 0</button></div>
@@ -409,7 +407,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
             <p class="msg" id="bMsg"></p>
           </div>
           <div><p class="label" style="margin-bottom:8px">Settings tested</p><div class="keys" id="bKeys"></div></div>
-          <div><p class="label" style="margin-bottom:8px">Most common letters in the transmission</p><div class="freq" id="bFreq"></div><p class="small" style="margin-top:6px">The most common letters in English are E, T, A and O. Try lining the top letter up with one of them on the wheel, then test that setting.</p></div>
+<div class="freq" id="bFreq" hidden></div>
           <p class="crib" id="bCrib"></p>
           <ol class="log" id="bLog" aria-label="Test results"></ol>
         </div>
@@ -479,7 +477,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
       <label class="radio"><input type="radio" name="wt" id="oRot"> Stepping rotor (Enigma-style: the shift grows by one after every letter)</label>
     </fieldset>
     <div class="krow"><span>This round's key<b id="oKey">–</b></span><button class="btn sm" id="oNewKey" type="button">Draw a new key</button></div>
-    <p class="small">Changes apply from the next transmission. The key is locked once the Senders transmit.</p>
+    <p class="small">Changes apply from the next message. The key is locked once the Senders send.</p>
     <div class="ract"><button class="btn solid" id="ovSave" type="button">Save</button><button class="btn" id="ovCancel" type="button">Cancel</button></div>
   </div>
 </div>
@@ -519,11 +517,11 @@ const SCRIPT = {
   closeLine: 'A key is a piece of mathematics. Deciding who holds it is culture.'
 };
 const ROLES = {
-  senders: {name: 'Senders', mission: "Pick an order, set the wheel to today's key, and transmit. Everyone will see what you send.", brief: 'Pick an order, set the wheel to the key, transmit.', sheet: 'Shared with the Recipients only'},
-  recipients: {name: 'Recipients', mission: "You share today's key with the Senders. Decode the order and do it together at zero.", brief: 'Hold the key. Decode the order. Act on it at zero.', sheet: 'Shared with the Senders only'},
-  codebreakers: {name: 'Codebreakers', mission: 'You see every transmission but hold no key. Crack the order before zero.', brief: 'See everything, hold no key. Crack it before zero.', sheet: 'Not issued to you'}
+  senders: {name: 'Senders', mission: "Pick an order and send it. Everyone will see it, but only the Recipients can read it.", brief: 'Pick an order and send it.', sheet: 'Shared with the Recipients only'},
+  recipients: {name: 'Recipients', mission: "You have the key. Unlock the order, then do it together when the clock hits zero.", brief: 'Have the key. Unlock it, act at zero.', sheet: 'Shared with the Senders only'},
+  codebreakers: {name: 'Codebreakers', mission: 'You see the message but have no key. Crack it before zero.', brief: 'No key. Crack it before zero.', sheet: 'Not issued to you'}
 };
-const DEF = {orders: ['STAND TOGETHER', 'RAISE YOUR HANDS', 'WAVE AT THE CODEBREAKERS'], dur: 35, test: 1, crib: 12, rotor: false};
+const DEF = {orders: ['STAND TOGETHER', 'RAISE YOUR HANDS', 'WAVE AT THE CODEBREAKERS'], dur: 45, test: 1, crib: 20, rotor: false};
 const STAGES = [['intro', 'Question'], ['machine', 'Machine'], ['round', 'Demo'], ['debrief', 'Debrief'], ['turing', 'Turing'], ['close', 'Takeaway']];
 
 /* ---------- helpers ---------- */
@@ -857,7 +855,7 @@ function renderRound() {
   $('#bHow').hidden = R.phase !== 'revealed';
   if (!s) {
     setText($('#rTitle'), 'Round ' + R.r);
-    setText($('#rWaitLine'), 'Waiting for the Senders to transmit…');
+    setText($('#rWaitLine'), 'Waiting for the Senders to send…');
     setHTML($('#rTeams'), ['senders', 'recipients', 'codebreakers'].map(r => '<div class="tm ' + r + '"><h3>' + ROLES[r].name + '</h3><p>' + esc(ROLES[r].brief) + '</p><span class="dot">' + (on[r] ? '● ' + on[r] + (on[r] === 1 ? ' device' : ' devices') : '○ No one yet') + '</span></div>').join(''));
     renderJoin();
     setText($('#rKeyLine'), "Today's key went to the Senders and Recipients only." + (cf.rotor ? ' This round uses a stepping rotor.' : ''));
@@ -872,7 +870,7 @@ function renderRound() {
   setText($('#rKey'), rev ? 'Key ' + s.key + (s.rotor ? ', stepping rotor' : '') : R.phase === 'live' ? 'The Recipients hold the key. The Codebreakers don’t.' : 'Zero.');
   const cracked = !!(R.brk && R.brk.cracked);
   const rows = [
-    ['senders', 'Senders', 'Transmitted', true, false],
+    ['senders', 'Senders', 'Sent', true, false],
     ['recipients', 'Recipients', R.recv ? 'Decoded in ' + fmt(R.recv.after) + (R.phase === 'live' ? ' · waiting for zero' : '') : R.phase === 'live' ? 'Decoding with the key…' : 'Never locked in', !!R.recv, false],
     ['codebreakers', 'Codebreakers', brkLine(R), cracked, cracked && R.brk.left > 0]
   ];
@@ -910,15 +908,16 @@ function rSend(R, loc) {
   $('#sSteps').hidden = !!s; $('#sDone').hidden = !s;
   if (s) { W.off = true; W.set(s.key); W.hl(-1); tape($('#tSend'), s.cipher); setText($('#sClock'), R.phase === 'live' ? fmt(R.left) : '0:00'); setText($('#sOrder'), '“' + s.plain + '”'); return; }
   if (loc.order >= cf.orders.length) loc.order = -1;
+  if (W.k() !== R.h.key) W.set(R.h.key); W.off = true;
   setHTML($('#sOrders'), cf.orders.map((o, i) => '<button type="button" class="ord' + (i === loc.order ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === loc.order) + '">' + esc(o) + '</button>').join(''));
   const plain = loc.order >= 0 ? cf.orders[loc.order] : '', k = W.k(), ok = k === R.h.key, chk = $('#sChk');
   chk.classList.toggle('ok', ok);
-  setText(chk, ok ? 'Wheel at ' + k + '. It matches today’s key.' : 'Wheel at ' + k + '. Turn it to today’s key: ' + R.h.key + '.');
-  setText($('#sPlain'), plain || 'Choose an order above'); $('#sPlain').classList.toggle('ph', !plain);
+  setText(chk, 'Your wheel is set to today’s key, ' + R.h.key + '. It scrambles every letter by ' + R.h.key + ' places.');
+  setText($('#sPlain'), plain || 'Pick one above'); $('#sPlain').classList.toggle('ph', !plain);
   setText($('#sCipher'), plain ? crypt(plain, k, cf.rotor, 1) : '—');
   W.hl(plain ? A.indexOf(plain[0]) : -1);
   $('#sGo').disabled = !(plain && ok && Sync.canWrite);
-  setText($('#sMsg'), !plain ? 'Start with step 1.' : !ok ? 'The wheel has to match the key sheet.' : 'Ready. Transmitting starts the clock.');
+  setText($('#sMsg'), !plain ? 'Pick an order first.' : 'Sending starts the clock.');
 }
 function rRecv(R, loc) {
   const s = R.send, done = !!(s && L.locked), clock = R.phase === 'live' ? fmt(R.left) : '0:00';
@@ -945,9 +944,9 @@ function rBrk(R, loc) {
   tape($('#tBrk'), s.cipher); setText($('#bClock'), clock);
   const t = now(), k = W.k(), run = loc.run, jam = loc.jam > t, tested = b ? b.tested : [];
   const btn = $('#bRun'); btn.disabled = !!run || jam || !Sync.canWrite;
-  setText(btn, run ? 'Testing setting ' + run.k + '…' : jam ? 'Bombe jammed…' : 'Test setting ' + k);
+  setText(btn, run ? 'Testing ' + run.k + '…' : jam ? 'Bombe jammed…' : 'Test setting ' + k);
   $('#bProg').style.width = run && run.ms ? Math.min(100, (t - run.t0) / run.ms * 100) + '%' : '0%';
-  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Each test takes the Bombe ' + s.test + ' s. It stops by itself on the right setting.');
+  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Turn the wheel and test settings, like Turing’s Bombe machine. It stops by itself on the right one.');
   setHTML($('#bKeys'), Array.from({length: 25}, (_, i) => '<i class="' + (tested.includes(i + 1) ? 't' : '') + (k === i + 1 ? ' cur' : '') + '">' + (i + 1) + '</i>').join(''));
   const cnt = {}; for (const c of s.cipher) if (c !== ' ') cnt[c] = (cnt[c] || 0) + 1;
   const top = Object.entries(cnt).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 5), mx = top.length ? top[0][1] : 1;
@@ -955,10 +954,10 @@ function rBrk(R, loc) {
   const cr = $('#bCrib'), guess = A.indexOf(crypt(s.cipher, k, s.rotor, -1)[0]);
   if (s.crib > 0) {
     const open = R.el >= s.crib; cr.hidden = false; cr.classList.toggle('on', open);
-    if (open) { setText(cr, 'Crib: intelligence says the message starts with ' + s.plain[0] + '. Turn the wheel until the highlighted window shows ' + s.plain[0] + ' outside and ' + s.cipher[0] + ' inside, then test that setting.'); W.hl(A.indexOf(s.plain[0])); }
-    else { setText(cr, 'A crib (a guessed piece of the message) arrives in ' + fmt(s.crib - R.el) + '.'); W.hl(guess); }
+    if (open) { setText(cr, 'Clue: the message starts with ' + s.plain[0] + '. Turn the wheel until the highlighted window shows ' + s.plain[0] + ' outside and ' + s.cipher[0] + ' inside, then test that setting.'); W.hl(A.indexOf(s.plain[0])); }
+    else { setText(cr, 'A clue arrives in ' + fmt(s.crib - R.el) + '.'); W.hl(guess); }
   } else { cr.hidden = true; W.hl(guess); }
-  setHTML($('#bLog'), tested.length ? [...tested].reverse().map(t => '<li><b>' + t + '</b><code>' + esc(crypt(s.cipher, t, s.rotor, -1)) + '</code></li>').join('') : '<li class="empty">Nothing tested yet. Turn the wheel and test settings. The Bombe stops by itself when it hits the right one.</li>');
+  setHTML($('#bLog'), tested.length ? [...tested].reverse().map(t => '<li><b>' + t + '</b><code>' + esc(crypt(s.cipher, t, s.rotor, -1)) + '</code></li>').join('') : '<li class="empty">Nothing tested yet.</li>');
 }
 
 /* ---------- actions ---------- */
@@ -990,7 +989,7 @@ $('#vDec').onclick = () => {
   const s = R.send, k = W.k(), ct = s.cipher, n = ct.replace(/ /g, '').length, gap = 240, inp = $('#vIn'), btn = $('#vDec'), round = R.r;
   L.dec = true; W.off = true; btn.style.setProperty('--dur', (n * gap) + 'ms'); btn.classList.add('run'); inp.classList.add('dec');
   let i = 0, li = 0, out = ''; const marks = []; inp.value = ''; W.mark([]);
-  const done = () => { L.dec = false; W.off = false; btn.classList.remove('run'); inp.classList.remove('dec'); L.sel = -1; W.mark(marks); paint(); };
+  const done = () => { L.dec = false; W.off = false; btn.classList.remove('run'); inp.classList.remove('dec'); L.sel = -1; W.mark(marks); paint(); setTimeout(() => $('#vForm').requestSubmit(), 350); };
   const step = () => {
     if (L.round !== round || L.locked) { done(); return; }
     while (i < ct.length && ct[i] === ' ') { out += ' '; i++; }
@@ -1007,7 +1006,7 @@ $('#vForm').onsubmit = e => {
   const R = rd(); if (!R || !R.send || L.locked) return;
   const guess = clean($('#vIn').value).replace(/ /g, '');
   if (!guess) return;
-  if (guess !== R.send.plain.replace(/ /g, '')) { L.msg = 'Not quite. Check your key, then each letter on the wheel.'; shake($('#vLock')); paint(); return; }
+  if (guess !== R.send.plain.replace(/ /g, '')) { L.msg = 'That’s gibberish, so the wheel isn’t on your key. Check the number on your key card and try again.'; shake($('#vLock')); paint(); return; }
   $('#vIn').value = '';
   L.msg = ''; L.locked = true; if (!R.recv) put('recv', {round: R.r, after: R.el}); paint();
 };
@@ -1050,7 +1049,7 @@ function openKey(view) {
   setText($('#kNote'), view === 'senders' ? 'Your secret a never left this team. Anyone listening heard only g, p, A and B.' : view === 'recipients' ? 'Your secret b never left this team. Anyone listening heard only g, p, A and B.' : view === 'codebreakers' ? 'You heard everything said out loud: g, p, A and B. To get S you would need a or b, one of about 900,000 numbers, which is why you test wheel settings instead.' : 'Both secrets are shown here for teaching. In the round, each team saw only its own.');
   $('#kov').hidden = false; $('#kClose').focus({preventScroll: true}); $('.kx').scrollTop = 0;
 }
-$('#tSheet').onclick = () => openKey(role);
+
 $('#bHow').onclick = () => openKey('projector');
 $('#kClose').onclick = () => { $('#kov').hidden = true; };
 $('#kov').onclick = e => { if (e.target === $('#kov')) $('#kov').hidden = true; };
