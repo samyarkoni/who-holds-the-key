@@ -302,6 +302,15 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
 .chk.ok::before{content:"✓ "}
 .msg{color:var(--mute);font-weight:600;min-height:1.5em}
 .label{color:var(--mute);font-weight:700}
+.vhelp{color:var(--mute);max-width:60ch}.vhelp b{color:var(--ink)}
+.vrow{display:flex;gap:10px;flex-wrap:wrap}
+.vrow input{flex:1 1 260px;min-height:62px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 clamp(18px,1.8vw,24px) var(--fm);letter-spacing:.08em;text-transform:uppercase}
+.vrow input:focus{border-color:var(--tc);outline:none}
+#tRecv .c{cursor:pointer;border-radius:4px}#tRecv .c.sel{background:var(--recv);color:#fff}
+.freq{display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:2ch minmax(0,1fr) 2ch;gap:10px;align-items:center;font:700 18px var(--fm)}
+.frow i{display:block;height:16px;border-radius:5px;background:var(--tc)}
+.frow small{color:var(--mute);font-size:14px}
 .order{font:800 clamp(34px,4.6vw,70px)/1.02 var(--fm);letter-spacing:.02em;text-wrap:balance}
 .big-note{font-size:clamp(18px,1.6vw,24px);font-weight:700}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
@@ -366,8 +375,8 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
         <div id="vLive" class="tright">
           <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming transmission</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
           <div class="tape" id="tRecv"></div>
-          <div class="pair"><span>Your wheel reads</span><code id="vRead"></code></div>
-          <div><button class="btn solid big" id="vGo" type="button">We've decoded it</button></div>
+          <p class="vhelp">Set the wheel to your key. For each letter on the tape, find it on the <b>inner</b> ring and read the letter <b>outside</b> it. Tap a letter on the tape to highlight it on the wheel.</p>
+          <form class="vrow" id="vForm"><input id="vIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type the decoded order" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit">Unlock</button></form>
           <p class="msg" id="vMsg"></p>
         </div>
         <div id="vDone" class="tright">
@@ -390,6 +399,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
             <p class="msg" id="bMsg"></p>
           </div>
           <div><p class="label" style="margin-bottom:8px">Settings tested</p><div class="keys" id="bKeys"></div></div>
+          <div><p class="label" style="margin-bottom:8px">Most common letters in the transmission</p><div class="freq" id="bFreq"></div><p class="small" style="margin-top:6px">The most common letters in English are E, T, A and O. Try lining the top letter up with one of them on the wheel, then test that setting.</p></div>
           <p class="crib" id="bCrib"></p>
           <ol class="log" id="bLog" aria-label="Test results"></ol>
         </div>
@@ -503,7 +513,7 @@ const ROLES = {
   recipients: {name: 'Recipients', mission: "You share today's key with the Senders. Decode the order and do it together at zero.", brief: 'Hold the key. Decode the order. Act on it at zero.', sheet: 'Shared with the Senders only'},
   codebreakers: {name: 'Codebreakers', mission: 'You see every transmission but hold no key. Crack the order before zero.', brief: 'See everything, hold no key. Crack it before zero.', sheet: 'Not issued to you'}
 };
-const DEF = {orders: ['STAND TOGETHER', 'RAISE YOUR HANDS', 'WAVE AT THE CODEBREAKERS'], dur: 35, test: 2, crib: 15, rotor: false};
+const DEF = {orders: ['STAND TOGETHER', 'RAISE YOUR HANDS', 'WAVE AT THE CODEBREAKERS'], dur: 35, test: 1, crib: 12, rotor: false};
 const STAGES = [['intro', 'Question'], ['machine', 'Machine'], ['round', 'Demo'], ['debrief', 'Debrief'], ['turing', 'Turing'], ['close', 'Takeaway']];
 
 /* ---------- helpers ---------- */
@@ -542,7 +552,7 @@ function tape(el, text, anim) {
   const key = text + (anim ? '|a' : '');
   if (el._k === key) return;
   el._k = key; let n = 0;
-  el.innerHTML = text.split(' ').map(w => '<span class="w">' + [...w].map(c => '<span class="c' + (anim ? ' f" style="animation-delay:' + (n++ * 40) + 'ms' : '') + '">' + esc(c) + '</span>').join('') + '</span>').join(' ');
+  el.innerHTML = text.split(' ').map(w => '<span class="w">' + [...w].map(c => { const i = n++; return '<span class="c' + (anim ? ' f" style="animation-delay:' + (i * 40) + 'ms' : '') + '" data-n="' + i + '">' + esc(c) + '</span>'; }).join('') + '</span>').join(' ');
   el.setAttribute('aria-label', text);
 }
 function cfg(h) {
@@ -677,7 +687,7 @@ function rd() {
 }
 function local() {
   const r = S.host ? S.host.round : 0;
-  if (L.round !== r) { Object.assign(L, {round: r, order: -1, run: null, jam: 0, msg: '', flashed: false, locked: false}); if (W) W.set(0, true); }
+  if (L.round !== r) { Object.assign(L, {round: r, order: -1, run: null, jam: 0, msg: '', flashed: false, locked: false, sel: -1}); const vi = $('#vIn'); if (vi) vi.value = ''; if (W) W.set(0, true); }
   return L;
 }
 function outcome(R) {
@@ -905,10 +915,11 @@ function rRecv(R, loc) {
   if (!s) { W.hl(-1); return; }
   if (done) { W.off = true; W.hl(-1); unlock($('#vLock2'), $('#vOrder'), s.plain, 'v' + R.r); setText($('#vClock'), clock); setText($('#vLine'), R.phase === 'live' ? 'Do it together when the clock hits zero.' : R.phase === 'zero' ? 'Zero. Do it now!' : 'Done.'); return; }
   tape($('#tRecv'), s.cipher);
-  const dec = crypt(s.cipher, W.k(), s.rotor, -1);
-  setText($('#vRead'), dec); W.hl(A.indexOf(dec[0]));
+  const sel = L.sel == null ? -1 : L.sel;
+  for (const c of $$('#tRecv .c')) c.classList.toggle('sel', +c.dataset.n === sel);
+  if (sel >= 0) { const ch = s.cipher.replace(/ /g, '')[sel]; W.hl(mod(A.indexOf(ch) - W.k() - (s.rotor ? sel : 0))); } else W.hl(-1);
   setText($('#vClock2'), clock);
-  setText($('#vMsg'), loc.msg || 'Turn the wheel to your key, then check the words make sense.');
+  setText($('#vMsg'), loc.msg || '');
   $('#vGo').disabled = !Sync.canWrite;
 }
 function rBrk(R, loc) {
@@ -927,6 +938,9 @@ function rBrk(R, loc) {
   $('#bProg').style.width = run && run.ms ? Math.min(100, (t - run.t0) / run.ms * 100) + '%' : '0%';
   setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Each test takes the Bombe ' + s.test + ' s. Choose your settings wisely.');
   setHTML($('#bKeys'), Array.from({length: 25}, (_, i) => '<i class="' + (tested.includes(i + 1) ? 't' : '') + (k === i + 1 ? ' cur' : '') + '">' + (i + 1) + '</i>').join(''));
+  const cnt = {}; for (const c of s.cipher) if (c !== ' ') cnt[c] = (cnt[c] || 0) + 1;
+  const top = Object.entries(cnt).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 5), mx = top.length ? top[0][1] : 1;
+  setHTML($('#bFreq'), top.map(([c, n]) => '<div class="frow"><span>' + c + '</span><i style="width:' + (n / mx * 100) + '%"></i><small>' + n + '</small></div>').join(''));
   const cr = $('#bCrib'), guess = A.indexOf(crypt(s.cipher, k, s.rotor, -1)[0]);
   if (s.crib > 0) {
     const open = R.el >= s.crib; cr.hidden = false; cr.classList.toggle('on', open);
@@ -960,9 +974,14 @@ $('#sGo').onclick = () => {
   const doc = {round: R.r, plain, key: R.h.key, rotor: cf.rotor, dur: cf.dur, crib: cf.crib, test: cf.test, sentAt: now()};
   tx('send', cur => cur && cur.round === R.r ? undefined : doc);  // first phone to transmit wins
 };
-$('#vGo').onclick = () => {
+$('#tRecv').onclick = e => { const c = e.target.closest('.c'); if (c) { L.sel = +c.dataset.n === L.sel ? -1 : +c.dataset.n; paint(); } };
+$('#vForm').onsubmit = e => {
+  e.preventDefault();
   const R = rd(); if (!R || !R.send || L.locked) return;
-  if (W.k() !== R.send.key) { L.msg = 'That setting doesn’t match your key sheet. Check the number on the card.'; shake($('#vLock')); paint(); return; }
+  const guess = clean($('#vIn').value).replace(/ /g, '');
+  if (!guess) return;
+  if (guess !== R.send.plain.replace(/ /g, '')) { L.msg = 'Not quite. Check your key, then each letter on the wheel.'; shake($('#vLock')); paint(); return; }
+  $('#vIn').value = '';
   L.msg = ''; L.locked = true; if (!R.recv) put('recv', {round: R.r, after: R.el}); paint();
 };
 $('#bRun').onclick = () => {
