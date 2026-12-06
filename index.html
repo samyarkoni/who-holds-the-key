@@ -240,7 +240,7 @@ button{font:inherit;color:inherit}
           <div class="status" id="rStatus"></div>
         </div>
       </div>
-      <div class="rfoot"><p class="rout" id="rOut"></p><div class="ract"><button class="btn solid" id="bReveal" type="button">Reveal the message</button><button class="btn" id="bNew" type="button">New round</button></div></div>
+      <div class="rfoot"><p class="rout" id="rOut"></p><div class="ract"><button class="btn solid" id="bReveal" type="button">Reveal the message</button><button class="btn" id="bHow" type="button">How the key was made</button><button class="btn" id="bNew" type="button">New round</button></div></div>
     </section>
     <section class="stage" data-s="debrief">
       <h2 class="q" id="dQ"></h2>
@@ -272,6 +272,18 @@ button{font:inherit;color:inherit}
 .sheet b{font:800 50px/1 var(--fh);font-stretch:125%}
 .sheet small{font-size:13px;color:#555;text-align:center}
 .sheet.nokey b{color:#b9b4a8}
+button.sheet{border:0;font:inherit;cursor:pointer;transition:transform .15s}
+button.sheet:hover{transform:rotate(0deg) scale(1.03)}
+.sheet .how{margin-top:4px;font-weight:700;color:#17181c;text-decoration:underline;text-underline-offset:3px}
+.lock{display:inline-grid;flex:none;width:30px;height:36px;color:var(--ink);vertical-align:middle}
+.lock svg{width:100%;height:100%;overflow:visible}
+.lock .kh{fill:var(--bg)}
+.lock .sh{transform-box:view-box;transform-origin:34px 26px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.lock.open{color:var(--tc)}.lock.open .sh{transform:translateY(-8px) rotate(30deg)}
+.lock.big{width:84px;height:100px;transition:color .3s}
+.lock.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px) rotate(-6deg)}40%,80%{transform:translateX(7px) rotate(6deg)}}
+.lockrow{display:flex;align-items:center;gap:10px}
 .tbody{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1240px;margin:0 auto;padding:clamp(16px,2.2vw,30px) max(4vw,16px)}
 .tleft{display:grid;gap:12px;align-content:start;justify-items:center}
 .tleft .wbox{max-width:360px}
@@ -324,7 +336,7 @@ button{font:inherit;color:inherit}
 <main id="team" hidden>
   <header class="tband">
     <div><h1 id="tName">Senders</h1><p id="tMission"></p></div>
-    <div class="sheet" id="tSheet"><span id="tRn">Today's key</span><b id="tKey">–</b><small id="tKeyNote"></small></div>
+    <button class="sheet" id="tSheet" type="button" aria-haspopup="dialog"><span id="tRn">Today's key</span><b id="tKey">–</b><small id="tKeyNote"></small><small class="how">How was it made? ›</small></button>
   </header>
   <div class="tbody">
     <div class="tleft">
@@ -358,13 +370,14 @@ button{font:inherit;color:inherit}
       <section id="pRecv" class="tright" hidden>
         <p class="wait" id="vIdle">No transmission yet. Set your wheel to today's key now so you're ready.</p>
         <div id="vLive" class="tright">
-          <div class="trow"><p class="label">Incoming transmission</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
+          <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming transmission</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
           <div class="tape" id="tRecv"></div>
           <div class="pair"><span>Your wheel reads</span><code id="vRead"></code></div>
           <div><button class="btn solid big" id="vGo" type="button">We've decoded it</button></div>
           <p class="msg" id="vMsg"></p>
         </div>
         <div id="vDone" class="tright">
+          <span class="lock big" id="vLock2"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>
           <p class="label">Your order</p>
           <p class="order" id="vOrder"></p>
           <div class="clock"><b id="vClock">0:00</b></div>
@@ -375,7 +388,7 @@ button{font:inherit;color:inherit}
       <section id="pBrk" class="tright" hidden>
         <p class="wait" id="bIdle">No transmission yet. When one arrives you'll see it, but not the key.</p>
         <div id="bLive" class="tright">
-          <div class="trow"><p class="label">Intercepted transmission</p><div class="clock sm"><b id="bClock">0:00</b></div></div>
+          <div class="trow"><p class="label lockrow"><span class="lock" id="bLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Intercepted transmission</p><div class="clock sm"><b id="bClock">0:00</b></div></div>
           <div class="tape" id="tBrk"></div>
           <div class="tright" style="gap:10px">
             <div><button class="btn solid big" id="bRun" type="button">Test setting 0</button></div>
@@ -387,6 +400,7 @@ button{font:inherit;color:inherit}
           <ol class="log" id="bLog" aria-label="Test results"></ol>
         </div>
         <div id="bDone" class="tright">
+          <span class="lock big" id="bLock2"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>
           <p class="label">Intercepted</p>
           <p class="order" id="bOrder"></p>
           <div class="clock"><b id="bClock2">0:00</b></div>
@@ -414,8 +428,29 @@ button{font:inherit;color:inherit}
 .krow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-block:1px solid var(--line);font-weight:600}
 .krow b{font:800 28px var(--fh);font-stretch:125%;margin-left:6px}
 .small{color:var(--mute);font-size:14px}
+.kx{width:min(760px,100%)}
+.kst{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:k}
+.kst li{counter-increment:k;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 14px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);animation:rise .5s both;animation-delay:var(--d)}
+.kst li::before{content:counter(k);grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800}
+.kst b{font-size:16px}
+.kst code{font:600 clamp(15px,2vw,21px)/1.45 var(--fm);overflow-wrap:anywhere}
+.kst sup{font-size:.62em}
+.kst .sec{background:var(--brk);color:#16130a;border-radius:4px;padding:0 .25em}
+.kst .hid{color:var(--mute)}
+.kst li.fin{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kst li.fin::before{background:var(--bg);color:var(--ink)}
+.knote{font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media(max-width:600px){.g3{grid-template-columns:minmax(0,1fr)}}
 </style>
+<div class="ov" id="kov" hidden>
+  <div class="ovx kx" role="dialog" aria-modal="true" aria-labelledby="kT">
+    <h2 id="kT">How today's key was made</h2>
+    <p id="kIntro"></p>
+    <ol class="kst" id="kSteps"></ol>
+    <p class="knote" id="kNote"></p>
+    <div class="ract"><button class="btn solid" id="kClose" type="button">Close</button></div>
+  </div>
+</div>
 <div class="ov" id="ov" hidden>
   <div class="ovx" role="dialog" aria-modal="true" aria-labelledby="ovT">
     <h2 id="ovT">Round settings</h2>
@@ -487,6 +522,21 @@ const clean = s => String(s || '').toUpperCase().replace(/[^A-Z ]/g, ' ').replac
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d; };
 let offset = 0; const now = () => Date.now() + offset;
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const DH_P = 2147483647n, DH_G = 7n;  // public prime 2^31 - 1 and generator 7
+function modpow(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+function makeKey(prev) {  // Diffie-Hellman: both sides reach the same secret S without ever sending it
+  for (;;) {
+    const a = 100000 + Math.floor(Math.random() * 900000), b = 100000 + Math.floor(Math.random() * 900000);
+    const key = Number(modpow(modpow(DH_G, BigInt(a), DH_P), BigInt(b), DH_P) % 25n) + 1;
+    if (key !== prev) return {key, dh: {a, b}};
+  }
+}
+function dhInfo(h) {
+  if (!h || !h.dh) return null;
+  const a = BigInt(h.dh.a), b = BigInt(h.dh.b), A = modpow(DH_G, a, DH_P), B = modpow(DH_G, b, DH_P), S = modpow(B, a, DH_P);
+  return Number(S % 25n) + 1 === h.key ? {a, b, A, B, S} : null;
+}
+const nf = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const rndKey = prev => { let k; do k = 1 + Math.floor(Math.random() * 25); while (k === prev); return k; };
 const setText = (el, t) => { t = String(t); if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, html, key) => { key = key === undefined ? html : key; if (el._k === key) return; el._k = key; el.innerHTML = html; };
@@ -519,7 +569,7 @@ let role = '', W = null, WP = null, painting = false;
 function norm(name, d) {
   if (!d || typeof d !== 'object') return null;
   const v = Number(d.v) || 0, round = num(d.round, 0, 1e6, 0);
-  if (name === 'host') return {v, round: Math.max(1, round), key: num(d.key, 1, 25, 1), stage: num(d.stage, 0, STAGES.length - 1, 0), revealed: !!d.revealed, settings: cfg(d)};
+  if (name === 'host') return {v, round: Math.max(1, round), key: num(d.key, 1, 25, 1), stage: num(d.stage, 0, STAGES.length - 1, 0), revealed: !!d.revealed, settings: cfg(d), dh: d.dh && typeof d.dh === 'object' ? {a: num(d.dh.a, 1, 999999, 1), b: num(d.dh.b, 1, 999999, 1)} : null};
   if (name === 'send') {
     const plain = clean(d.plain); if (!plain) return null;
     const key = num(d.key, 1, 25, 1), rotor = !!d.rotor;
@@ -556,7 +606,7 @@ function failed(e) {
   else Sync.note = 'A change from this screen did not save. Check the connection and try again.';
   paint();
 }
-function hostDoc() { const h = S.host; return {round: h.round, key: h.key, stage: h.stage, revealed: h.revealed, settings: {...h.settings, orders: [...h.settings.orders]}}; }
+function hostDoc() { const h = S.host; return {round: h.round, key: h.key, dh: h.dh, stage: h.stage, revealed: h.revealed, settings: {...h.settings, orders: [...h.settings.orders]}}; }
 
 /* local fallback: tabs on one computer */
 const BC = 'BroadcastChannel' in window ? new BroadcastChannel('whk-1') : null;
@@ -779,6 +829,7 @@ function renderRound() {
   setText($('#bReveal'), R.phase === 'zero' ? 'Reveal the message' : 'Reveal early');
   $('#bReveal').classList.toggle('solid', R.phase === 'zero');
   $('#bNew').classList.toggle('solid', R.phase === 'revealed');
+  $('#bHow').hidden = R.phase !== 'revealed';
   if (!s) {
     setText($('#rTitle'), 'Round ' + R.r);
     setText($('#rWaitLine'), 'Waiting for the Senders to transmit…');
@@ -848,7 +899,7 @@ function rRecv(R, loc) {
   const s = R.send, done = !!(s && L.locked), clock = R.phase === 'live' ? fmt(R.left) : '0:00';
   $('#vIdle').hidden = !!s; $('#vLive').hidden = !s || done; $('#vDone').hidden = !done;
   if (!s) { W.hl(-1); return; }
-  if (done) { W.off = true; W.hl(-1); setText($('#vOrder'), s.plain); setText($('#vClock'), clock); setText($('#vLine'), R.phase === 'live' ? 'Do it together when the clock hits zero.' : R.phase === 'zero' ? 'Zero. Do it now!' : 'Done.'); return; }
+  if (done) { W.off = true; W.hl(-1); unlock($('#vLock2'), $('#vOrder'), s.plain, 'v' + R.r); setText($('#vClock'), clock); setText($('#vLine'), R.phase === 'live' ? 'Do it together when the clock hits zero.' : R.phase === 'zero' ? 'Zero. Do it now!' : 'Done.'); return; }
   tape($('#tRecv'), s.cipher);
   const dec = crypt(s.cipher, W.k(), s.rotor, -1);
   setText($('#vRead'), dec); W.hl(A.indexOf(dec[0]));
@@ -861,7 +912,7 @@ function rBrk(R, loc) {
   $('#bIdle').hidden = !!s; $('#bLive').hidden = !s || cracked; $('#bDone').hidden = !cracked;
   if (!s) { W.hl(-1); return; }
   if (cracked) {
-    W.hl(-1); setText($('#bOrder'), s.plain); setText($('#bClock2'), clock);
+    W.hl(-1); unlock($('#bLock2'), $('#bOrder'), s.plain, 'b' + R.r); setText($('#bClock2'), clock);
     setText($('#bLine'), b.left <= 0 ? 'You broke it, but only after zero.' : R.phase === 'live' ? 'Keep it quiet. At zero, do it with the Recipients to prove you broke the code.' : R.phase === 'zero' ? 'Zero. Do it with them now!' : 'You got in.');
     return;
   }
@@ -886,9 +937,9 @@ function go(d) { const h = S.host; if (!h) return; const i = Math.max(0, Math.mi
 $('#pPrev').onclick = () => go(-1);
 $('#pNext').onclick = () => go(1);
 $('#pDots').onclick = e => { const b = e.target.closest('button[data-go]'); if (b && S.host) go(+b.dataset.go - S.host.stage); };
-$('#bStart').onclick = () => { if (!ROOM && Sync.fdb) makeRoom(); if (!S.host) put('host', {round: 1, key: rndKey(0), stage: 0, revealed: false, settings: {...DEF, orders: [...DEF.orders]}}); };
+$('#bStart').onclick = () => { if (!ROOM && Sync.fdb) makeRoom(); if (!S.host) put('host', {round: 1, ...makeKey(0), stage: 0, revealed: false, settings: {...DEF, orders: [...DEF.orders]}}); };
 $('#bReveal').onclick = () => { if (S.host) put('host', {...hostDoc(), revealed: true}); };
-$('#bNew').onclick = () => { const h = S.host; if (h) put('host', {...hostDoc(), round: h.round + 1, key: rndKey(h.key), revealed: false}); };
+$('#bNew').onclick = () => { const h = S.host; if (h) put('host', {...hostDoc(), round: h.round + 1, ...makeKey(h.key), revealed: false}); };
 $('#bSound').onclick = () => { sound = !sound; setText($('#bSound'), sound ? 'Sound on' : 'Sound off'); $('#bSound').setAttribute('aria-pressed', sound); };
 $('#bFull').onclick = () => {
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -907,7 +958,7 @@ $('#sGo').onclick = () => {
 };
 $('#vGo').onclick = () => {
   const R = rd(); if (!R || !R.send || L.locked) return;
-  if (W.k() !== R.send.key) { L.msg = 'That setting doesn’t match your key sheet. Check the number on the card.'; paint(); return; }
+  if (W.k() !== R.send.key) { L.msg = 'That setting doesn’t match your key sheet. Check the number on the card.'; shake($('#vLock')); paint(); return; }
   L.msg = ''; L.locked = true; if (!R.recv) put('recv', {round: R.r, after: R.el}); paint();
 };
 $('#bRun').onclick = () => {
@@ -925,11 +976,49 @@ $('#bLog').onclick = e => {
   const R = rd(); if (!R || !R.send || L.jam > now()) return;
   const k = +btn.dataset.k, left = R.phase === 'live' ? R.left : 0;
   if (k === R.send.key) brkTx(R, b => { if (b.cracked) return; b.cracked = true; b.left = left; return b; });
-  else { L.jam = now() + 5000; brkTx(R, b => { b.fails += 1; return b; }); }
+  else { L.jam = now() + 5000; shake($('#bLock')); brkTx(R, b => { b.fails += 1; return b; }); }
   paint();
 };
 $('#wPrev').onclick = () => W && W.turn(-1);
 $('#wNext').onclick = () => W && W.turn(1);
+function openKey(view) {
+  const h = S.host; if (!h) return;
+  const d = dhInfo(h), sees = who => view === 'projector' || view === who;
+  const P = nf(DH_P), sec = (on, v) => on ? '<span class="sec">' + nf(v) + '</span>' : '<span class="hid">???</span>';
+  setText($('#kIntro'), 'The key itself was never sent. Senders and Recipients agreed on it out loud, using Diffie–Hellman key exchange (1976): a calculation that is easy to do forwards and practically impossible to undo. Enigma operators used printed key sheets; this is how modern encryption shares keys.');
+  if (!d) { setHTML($('#kSteps'), '<li><b>This key was drawn at random.</b><code>Start a new round to see one made with Diffie–Hellman.</code></li>'); setText($('#kNote'), ''); $('#kov').hidden = false; return; }
+  const sa = sees('senders'), sb = sees('recipients'), both = sa || sb;
+  const steps = [
+    ['Everyone agrees on two public numbers', 'g = 7 &nbsp; p = ' + P],
+    ['Senders pick a secret <i>a</i> and announce <i>A</i>', 'a = ' + sec(sa, d.a) + '<br>A = 7<sup>a</sup> mod ' + P + ' = ' + nf(d.A)],
+    ['Recipients pick a secret <i>b</i> and announce <i>B</i>', 'b = ' + sec(sb, d.b) + '<br>B = 7<sup>b</sup> mod ' + P + ' = ' + nf(d.B)],
+    ['Each side mixes the other’s number with its own secret', 'Senders: B<sup>' + (sa ? nf(d.a) : 'a') + '</sup> mod p<br>Recipients: A<sup>' + (sb ? nf(d.b) : 'b') + '</sup> mod p<br>Both get S = ' + (both ? nf(d.S) : '<span class="hid">???</span>')],
+    ['Turn S into a wheel setting', 'S mod 25 + 1 = ' + (both ? h.key : '<span class="hid">?</span>')]
+  ];
+  setHTML($('#kSteps'), steps.map((x, i) => '<li style="--d:' + (i * 140) + 'ms"' + (i === 4 ? ' class="fin"' : '') + '><b>' + x[0] + '</b><code>' + x[1] + '</code></li>').join(''));
+  setText($('#kNote'), view === 'senders' ? 'Your secret a never left this team. Anyone listening heard only g, p, A and B.' : view === 'recipients' ? 'Your secret b never left this team. Anyone listening heard only g, p, A and B.' : view === 'codebreakers' ? 'You heard everything said out loud: g, p, A and B. To get S you would need a or b, one of about 900,000 numbers, which is why you test wheel settings instead.' : 'Both secrets are shown here for teaching. In the round, each team saw only its own.');
+  $('#kov').hidden = false; $('#kClose').focus({preventScroll: true}); $('.kx').scrollTop = 0;
+}
+$('#tSheet').onclick = () => openKey(role);
+$('#bHow').onclick = () => openKey('projector');
+$('#kClose').onclick = () => { $('#kov').hidden = true; };
+$('#kov').onclick = e => { if (e.target === $('#kov')) $('#kov').hidden = true; };
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function scramble(el, text, ms) {
+  const t0 = performance.now(); el._anim = true;
+  const step = () => {
+    const p = Math.min(1, (performance.now() - t0) / ms), fixed = Math.floor(p * text.length);
+    el.textContent = [...text].map((c, i) => c === ' ' || i < fixed ? c : A[Math.floor(Math.random() * 26)]).join('');
+    if (p < 1) requestAnimationFrame(step); else { el.textContent = text; el._anim = false; }
+  };
+  requestAnimationFrame(step);
+}
+function unlock(lockEl, textEl, text, id) {
+  if (L.anim === id) { if (!textEl._anim) setText(textEl, text); return; }
+  L.anim = id; lockEl.classList.remove('open'); void lockEl.offsetWidth;
+  setTimeout(() => lockEl.classList.add('open'), 250);
+  scramble(textEl, text, 1300);
+}
 let flashT = 0;
 function flashes(R) {
   if (!ROLES[role] || !R.send || R.phase !== 'zero' || L.flashed) return;
@@ -949,7 +1038,7 @@ $('#bSet').onclick = () => {
   $('#oRot').checked = c.rotor; $('#oFix').checked = !c.rotor;
   syncKeyRow(); $('#ov').hidden = false; $('#o0').focus();
 };
-$('#oNewKey').onclick = () => { const h = S.host; if (h) { put('host', {...hostDoc(), key: rndKey(h.key)}); syncKeyRow(); } };
+$('#oNewKey').onclick = () => { const h = S.host; if (h) { put('host', {...hostDoc(), ...makeKey(h.key)}); syncKeyRow(); } };
 $('#ovSave').onclick = () => {
   if (!S.host) return;
   const orders = [0, 1, 2].map(i => clean($('#o' + i).value)).filter(Boolean);
@@ -960,6 +1049,7 @@ $('#ovCancel').onclick = () => { $('#ov').hidden = true; };
 $('#ov').onclick = e => { if (e.target === $('#ov')) $('#ov').hidden = true; };
 
 addEventListener('keydown', e => {
+  if (!$('#kov').hidden) { if (e.key === 'Escape') $('#kov').hidden = true; return; }
   if (!$('#ov').hidden) { if (e.key === 'Escape') $('#ov').hidden = true; return; }
   const t = e.target, inField = t.closest && t.closest('input,textarea,select');
   if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
