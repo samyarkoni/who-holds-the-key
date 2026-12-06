@@ -309,7 +309,7 @@ button.sheet:hover{transform:rotate(0deg) scale(1.03)}
 :root{--green:light-dark(#1e9e57,#3ccf7e)}
 .vrow input.dec{border-color:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 25%,transparent)}
 .btn.dec{position:relative;overflow:hidden;isolation:isolate;border-color:var(--green);color:var(--green)}
-.btn.dec.run{color:#fff}
+.btn.dec.run,.btn.dec.run[disabled]{color:#fff;opacity:1}
 .btn.dec.run::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--green);transform-origin:left;animation:sweep var(--dur,3s) linear both}
 @keyframes sweep{from{transform:scaleX(0)}}
 .w-out text{transition:fill .25s,font-size .25s}
