@@ -758,7 +758,7 @@ function sounds(R) {
 }
 
 /* ---------- rendering ---------- */
-function paint() { if (painting) return; painting = true; requestAnimationFrame(() => { painting = false; try { render(); } catch (e) { console.error(e); } }); }
+function paint() { if (painting) return; painting = true; (document.hidden ? f => setTimeout(f, 0) : requestAnimationFrame)(() => { painting = false; try { render(); } catch (e) { console.error(e); } }); }
 function renderPick() {
   const open = !!ROOM || Sync.mode === 'local';
   for (const a of $$('.rc[data-team]')) a.hidden = !open;
