@@ -45,7 +45,7 @@ button{font:inherit;color:inherit}
 .note{padding:10px max(4vw,16px);background:var(--brk);color:#16130a;font-weight:600}
 </style>
 <header class="top">
-  <a class="brand" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="6.5" fill="currentColor"/><rect x="14.5" y="1" width="3" height="9" rx="1.5" fill="currentColor"/></svg>Who Holds the Key?</a>
+  <a class="brand" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="6.5" fill="currentColor"/><rect x="14.5" y="1" width="3" height="9" rx="1.5" fill="currentColor"/></svg><span class="bt">Who Holds the Key?</span></a>
   <span class="where" id="where"></span>
   <div class="tools" id="tools" hidden><button class="btn sm" id="bSet" type="button">Settings</button><button class="btn sm" id="bSound" type="button" aria-pressed="true">Sound on</button><button class="btn sm" id="bFull" type="button">Full screen</button></div>
   <span class="sync" id="sync"><i></i><b>Connecting…</b></span>
@@ -68,6 +68,12 @@ button{font:inherit;color:inherit}
 .rc h2{font-size:clamp(22px,1.85vw,27px)}
 .rc span{margin-top:auto;font-weight:800}
 .rc.senders{--tc:var(--send);--on:#fff}.rc.recipients{--tc:var(--recv);--on:#fff}.rc.codebreakers{--tc:var(--brk);--on:#16130a}
+#pick.joined .lead,#pick.joined .how,#pick.joined .hero-pic,#pick.joined .rc:not([data-team]){display:none}
+#pick.joined .hero{grid-template-columns:minmax(0,1fr);padding-bottom:20px}
+#pick.joined .pk{margin-top:10px;font-size:20px;color:var(--mute)}
+#pick.joined .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pick.joined .rc{min-height:200px}#pick.joined .rc h2{font-size:clamp(26px,2.6vw,34px)}
+@media(max-width:700px){#pick.joined .cards{grid-template-columns:minmax(0,1fr)}#pick.joined .rc{min-height:0;padding:20px 22px}}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero-pic{max-width:300px;order:-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}.rc{min-height:0}}
 </style>
@@ -87,10 +93,10 @@ button{font:inherit;color:inherit}
     <div class="hero-pic wbox" id="heroWheel"></div>
   </section>
   <section class="cards" aria-label="Choose this screen's view">
-    <a class="rc" href="#projector"><h2>Projector</h2><p>For the presenter's laptop: starts a room, shows the join code, runs the round and the debrief.</p><span>Open this view →</span></a>
-    <a class="rc senders" data-team href="#senders"><h2>Senders</h2><p>Choose the order, set the wheel to today's key, transmit it to everyone.</p><span>Open this view →</span></a>
-    <a class="rc recipients" data-team href="#recipients"><h2>Recipients</h2><p>Hold the key, decode the order, and act on it together at zero.</p><span>Open this view →</span></a>
-    <a class="rc codebreakers" data-team href="#codebreakers"><h2>Codebreakers</h2><p>See the message, but no key. Test settings and beat the clock.</p><span>Open this view →</span></a>
+    <a class="rc" href="#projector"><h2>Projector</h2><p>For the presenter's laptop: starts a room, shows the join code and runs the demo.</p><span>Open →</span></a>
+    <a class="rc senders" data-team href="#senders"><h2>Senders</h2><p>Pick an order and send it to everyone.</p><span>Join this team →</span></a>
+    <a class="rc recipients" data-team href="#recipients"><h2>Recipients</h2><p>You get the key. Unlock the order and act on it at zero.</p><span>Join this team →</span></a>
+    <a class="rc codebreakers" data-team href="#codebreakers"><h2>Codebreakers</h2><p>No key. Crack the message before time runs out.</p><span>Join this team →</span></a>
   </section>
 </main>
 
@@ -115,7 +121,7 @@ button{font:inherit;color:inherit}
 .tape .c.f{animation:flip .5s both}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}}
 .tape.xl{--fs:clamp(26px,4.2vw,76px)}.tape.lg{--fs:clamp(19px,2.1vw,38px)}
-.tape.open{box-shadow:0 0 0 5px var(--recv),0 16px 32px -20px #000a}
+.tape.open{box-shadow:0 0 0 5px var(--green),0 16px 32px -20px #000a}
 .clock b{display:block;font:900 clamp(52px,8.5vw,150px)/.9 var(--fh);font-stretch:125%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .clock.hot b{color:var(--send)}
 .clock.sm b{font-size:clamp(40px,5vw,64px)}
@@ -130,6 +136,8 @@ button{font:inherit;color:inherit}
 .lede{font-size:clamp(20px,2.1vw,34px);font-weight:600;line-height:1.25;max-width:38ch;text-wrap:balance}
 .dim{color:var(--mute)}
 .q{font-size:clamp(32px,4.3vw,70px)}
+.q.fin{font-size:clamp(40px,6vw,96px);max-width:16ch}
+.mside .q{font-size:clamp(30px,3.6vw,58px)}
 .pstart{display:grid;place-content:center;justify-items:start;gap:20px;padding:6vw max(4vw,16px);max-width:900px;margin:0 auto}
 .pstart h2{font-size:clamp(40px,5vw,72px)}
 .pnav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);border-top:1px solid var(--line)}
@@ -197,24 +205,13 @@ button{font:inherit;color:inherit}
     <button class="btn solid big" id="bStart" type="button" disabled>Start the session</button>
   </div>
   <div class="pbody" id="pMain" hidden>
-    <section class="stage" data-s="intro">
-      <p class="lede" id="sIntroLine"></p>
-      <div class="tape xl" id="tIntro"></div>
-      <p class="lede dim" id="sIntroHint"></p>
-    </section>
-    <section class="stage" data-s="machine">
+    <section class="stage" data-s="hook">
       <div class="mgrid">
         <div class="wbox" id="wProj"></div>
         <div class="mside">
-          <h2>One rule: shift every letter by the same amount.</h2>
+          <h2 class="q" id="hLine"></h2>
           <div class="tape lg" id="tMach"></div>
           <p class="mstate" id="mState"></p>
-          <div class="rotor">
-            <p class="dim">Press the same key five times:</p>
-            <div class="rrow"><span>Fixed wheel</span><code id="rFix"></code></div>
-            <div class="rrow"><span>Enigma-style rotor</span><code id="rRot"></code></div>
-            <p class="rnote">Enigma's rotors moved with every key press, so the same letter could come out differently each time. This round uses a <b id="rUse">fixed wheel</b> so it fits in a minute.</p>
-          </div>
         </div>
       </div>
     </section>
@@ -237,19 +234,15 @@ button{font:inherit;color:inherit}
       </div>
       <div class="rfoot"><p class="rout" id="rOut"></p><div class="ract"><button class="btn solid" id="bReveal" type="button">Reveal the message</button><button class="btn" id="bHow" type="button">How the key was made</button><button class="btn" id="bNew" type="button">New round</button></div></div>
     </section>
-    <section class="stage" data-s="debrief">
-      <h2 class="q" id="dQ"></h2>
-      <div class="frames"><div class="frame"><span>If it were</span><b id="dA"></b></div><div class="frame"><span>If it were</span><b id="dB"></b></div></div>
-      <p class="lede" id="dLine"></p>
-    </section>
     <section class="stage" data-s="turing">
+      <p class="lede dim" id="gQ"></p>
       <h2 class="q" id="gHead"></h2>
       <div class="tl" id="gCards"></div>
-      <p class="lede" id="gLine"></p>
+      <p class="rout" id="gLine"></p>
     </section>
     <section class="stage" data-s="close">
-      <h2 class="q" id="cQ"></h2>
-      <p class="rout" id="cLine"></p>
+      <p class="lede dim" id="cQ"></p>
+      <h2 class="q fin" id="cLine"></h2>
     </section>
   </div>
   <nav class="pnav" id="pNav" hidden aria-label="Presentation"><button class="btn" id="pPrev" type="button">Back</button><div class="pdots" id="pDots"></div><button class="btn solid" id="pNext" type="button">Next</button></nav>
@@ -341,8 +334,9 @@ button.sheet{border:0;font:inherit;cursor:default}
 .flash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:6vw;background:var(--tc);color:var(--on);text-align:center;cursor:pointer;animation:pop .3s both}
 .flash p{font:900 clamp(40px,8vw,128px)/1 var(--fh);font-stretch:125%;text-wrap:balance}
 @keyframes pop{from{opacity:0;transform:scale(1.04)}}
-@media(max-width:600px){.tleft .wbox{max-width:270px}.tband h1{font-size:28px}.sheet{min-width:0;padding:6px 14px}.sheet b{font-size:38px}.tbody{gap:16px}}
 @media(max-width:820px){.tbody{grid-template-columns:minmax(0,1fr)}.tleft .wbox{max-width:320px}.tband{flex-wrap:wrap}.keys{grid-template-columns:repeat(13,minmax(0,1fr))}}
+@media(max-width:600px){.tleft .wbox{max-width:230px}.tband{padding:12px 16px;flex-direction:column;align-items:flex-start;gap:10px}.tband h1{font-size:26px}.tband p{font-size:14px}.sheet{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 14px;transform:none}.sheet span{font-size:13px}.sheet small{display:none}.sheet b{font-size:28px}.tbody{gap:14px;padding-top:14px}.wctl .btn{width:48px;height:48px}.wnote{display:none}.top .where,.top .bt{display:none}
+#team[data-role=senders] .tleft{order:2}}
 </style>
 <main id="team" hidden>
   <header class="tband">
@@ -382,9 +376,9 @@ button.sheet{border:0;font:inherit;cursor:default}
         <div id="vLive" class="tright">
           <div class="trow"><p class="label lockrow"><span class="lock" id="vLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span>Incoming message</p><div class="clock sm"><b id="vClock2">0:00</b></div></div>
           <div class="tape" id="tRecv"></div>
-          <p class="vhelp">Turn the wheel to your key, then press <b>Decrypt</b>. The wheel reads each scrambled letter on the <b>inner</b> ring and swaps it for the letter <b>outside</b> it.</p>
+          <p class="vhelp">Turn the wheel to your key, then press <b>Decrypt</b>.</p>
           <div><button class="btn dec big" id="vDec" type="button">Decrypt</button></div>
-          <form class="vrow" id="vForm"><input id="vIn" readonly tabindex="-1" placeholder="The decoded order appears here" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit" hidden>Unlock</button></form>
+          <form class="vrow" id="vForm"><input id="vIn" readonly tabindex="-1" placeholder="Decoded order" aria-label="Decoded order"><button class="btn solid big" id="vGo" type="submit" hidden>Unlock</button></form>
           <p class="msg" id="vMsg"></p>
         </div>
         <div id="vDone" class="tright">
@@ -502,19 +496,15 @@ const FIREBASE_CONFIG = {
 const SCRIPT = {
   question: 'Who gets to understand a message, and what does that allow them to do?',
   introKey: 3,
-  introLine: 'Everyone in this room can see this message.',
-  introHint: 'Can anyone read it?',
-  debriefQ: 'Would you feel differently about the codebreakers…',
-  debriefA: 'an enemy military order?',
-  debriefB: 'a private message between people whose relationship was forbidden?',
-  debriefLine: 'Same mathematics. Different meaning.',
-  turingHead: 'Same mathematician. Different verdict.',
+  hookLine: 'Everyone can see this. Nobody can read it.',
+  turingQ: 'Would you feel differently about the codebreakers if this were an enemy order, or a private message between two people whose relationship was illegal?',
+  turingHead: 'Alan Turing lived both sides.',
   turing: [
-    {yr: '1939–1945', h: 'Trusted', p: "At Bletchley Park, Alan Turing's work on breaking Enigma put him at the centre of Britain's wartime secrets. After the war he kept working for GCHQ."},
-    {yr: '1952', h: 'Shut out', p: 'Convicted for homosexual activity, then illegal in Britain. The conviction cost him his security clearance, and with it his work for GCHQ.'}
+    {yr: '1939–1945', h: 'Trusted', p: 'He helped break Enigma and became one of the most trusted people in wartime Britain.'},
+    {yr: '1952', h: 'Shut out', p: 'Convicted for being gay, then illegal in Britain. He lost his security clearance and his codebreaking work.'}
   ],
-  turingLine: 'Access depended on cultural values as well as technical knowledge.',
-  closeLine: 'A key is a piece of mathematics. Deciding who holds it is culture.'
+  turingLine: 'His math didn’t change. Who Britain trusted did.',
+  closeLine: 'A key is a piece of math. Deciding who holds it is culture.'
 };
 const ROLES = {
   senders: {name: 'Senders', mission: "Pick an order and send it. Everyone will see it, but only the Recipients can read it.", brief: 'Pick an order and send it.', sheet: 'Shared with the Recipients only'},
@@ -522,7 +512,7 @@ const ROLES = {
   codebreakers: {name: 'Codebreakers', mission: 'You see the message but have no key. Crack it before zero.', brief: 'No key. Crack it before zero.', sheet: 'Not issued to you'}
 };
 const DEF = {orders: ['STAND TOGETHER', 'RAISE YOUR HANDS', 'WAVE AT THE CODEBREAKERS'], dur: 45, test: 1, crib: 20, rotor: false};
-const STAGES = [['intro', 'Question'], ['machine', 'Machine'], ['round', 'Demo'], ['debrief', 'Debrief'], ['turing', 'Turing'], ['close', 'Takeaway']];
+const STAGES = [['hook', 'Hook'], ['round', 'Demo'], ['turing', 'Turing'], ['close', 'Takeaway']];
 
 /* ---------- helpers ---------- */
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', STEP = 360 / 26, NAMES = ['host', 'send', 'recv', 'brk'];
@@ -781,12 +771,19 @@ function sounds(R) {
 }
 
 /* ---------- rendering ---------- */
-function paint() { if (painting) return; painting = true; (document.hidden ? f => setTimeout(f, 0) : requestAnimationFrame)(() => { painting = false; try { render(); } catch (e) { console.error(e); } }); }
+function paint() {
+  if (painting) return; painting = true; let done = false;
+  const go = () => { if (done) return; done = true; painting = false; try { render(); } catch (e) { console.error(e); } };
+  if (!document.hidden) requestAnimationFrame(go);
+  setTimeout(go, 100);  // fallback: some browsers throttle animation frames on unfocused screens
+}
 function renderPick() {
   const open = !!ROOM || Sync.mode === 'local';
+  $('#pick').classList.toggle('joined', !!ROOM);
+  setText($('#pick h1'), ROOM ? 'Pick your team' : 'Who holds the key?');
   for (const a of $$('.rc[data-team]')) a.hidden = !open;
   $('#jForm').hidden = !!ROOM || Sync.mode === 'local';
-  setText($('#pkLine'), ROOM ? 'You’re in room ' + ROOM + '. Tap your team below.' : Sync.mode === 'local' ? 'Test mode: views sync only between tabs on this computer.' : Sync.mode === 'connecting' ? '' : 'Got a code from the projector? Enter it here.');
+  setText($('#pkLine'), ROOM ? 'Room ' + ROOM + '. Your presenter will tell you which team you’re on.' : Sync.mode === 'local' ? 'Test mode: views sync only between tabs on this computer.' : Sync.mode === 'connecting' ? '' : 'Got a code from the projector? Enter it here.');
 }
 function render() {
   renderBar();
@@ -819,19 +816,16 @@ function renderProj() {
   setHTML($('#pDots'), STAGES.map((s, i) => '<button type="button" data-go="' + i + '" class="' + (i === h.stage ? 'on' : '') + '"' + (i === h.stage ? ' aria-current="step"' : '') + '>' + s[1] + '</button>').join(''), 'd' + h.stage);
   $('#pPrev').disabled = h.stage === 0; $('#pNext').disabled = h.stage === STAGES.length - 1;
   const introCipher = crypt(SCRIPT.question.toUpperCase(), SCRIPT.introKey, false, 1);
-  if (sid === 'intro') { setText($('#sIntroLine'), SCRIPT.introLine); setText($('#sIntroHint'), SCRIPT.introHint); tape($('#tIntro'), introCipher); }
-  if (sid === 'machine') {
+  if (sid === 'hook') {
     if (!WP) WP = makeWheel($('#wProj'), {onTurn: paint});
     const k = WP.k(), pt = crypt(introCipher, k, false, -1), open = k === SCRIPT.introKey;
     tape($('#tMach'), pt); $('#tMach').classList.toggle('open', open); WP.hl(A.indexOf(pt[0]));
-    setText($('#mState'), open ? 'Setting ' + k + ': the message opens.' : k === 0 ? 'Turn the wheel. Every setting is a different shift.' : 'Setting ' + k + ': still noise. Keep turning.');
-    setText($('#rFix'), crypt('AAAAA', k, false, 1).split('').join(' '));
-    setText($('#rRot'), crypt('AAAAA', k, true, 1).split('').join(' '));
-    setText($('#rUse'), cfg(h).rotor ? 'stepping rotor' : 'fixed wheel');
+    setText($('#hLine'), open ? 'Now you can.' : SCRIPT.hookLine);
+    setText($('#mState'), open ? 'The key is ' + k + '. Whoever has it can read the message.' : k === 0 ? 'Press ↑ to turn the wheel.' : 'Setting ' + k + ': still nonsense.');
   }
   if (sid === 'round') renderRound();
-  if (sid === 'debrief') { setText($('#dQ'), SCRIPT.debriefQ); setText($('#dA'), SCRIPT.debriefA); setText($('#dB'), SCRIPT.debriefB); setText($('#dLine'), SCRIPT.debriefLine); }
-  if (sid === 'turing') { setText($('#gHead'), SCRIPT.turingHead); setHTML($('#gCards'), SCRIPT.turing.map(t => '<div class="tlc"><span class="yr">' + esc(t.yr) + '</span><h3>' + esc(t.h) + '</h3><p>' + esc(t.p) + '</p></div>').join('')); setText($('#gLine'), SCRIPT.turingLine); }
+
+  if (sid === 'turing') { setText($('#gQ'), SCRIPT.turingQ); setText($('#gHead'), SCRIPT.turingHead); setHTML($('#gCards'), SCRIPT.turing.map(t => '<div class="tlc"><span class="yr">' + esc(t.yr) + '</span><h3>' + esc(t.h) + '</h3><p>' + esc(t.p) + '</p></div>').join('')); setText($('#gLine'), SCRIPT.turingLine); }
   if (sid === 'close') { setText($('#cQ'), SCRIPT.question); setText($('#cLine'), SCRIPT.closeLine); }
 }
 function renderJoin() {
@@ -900,7 +894,7 @@ function renderTeam() {
   if (R.phase === 'revealed') { setText($('#oMsg'), R.send.plain); setText($('#oLine'), outcome(R)); setText($('#oKeyT'), 'Key ' + R.send.key + (R.send.rotor ? ', stepping rotor' : '')); }
   setText($('#wRead'), 'Setting ' + W.k());
   const rot = R.send ? R.send.rotor : cfg(h).rotor;
-  setText($('#wNote'), (rot ? 'Stepping rotor: the shift grows by one after every letter. ' : '') + (W.off ? '' : 'Drag the wheel, use the buttons, or press the arrow keys.'));
+  setText($('#wNote'), (rot ? 'Stepping rotor: the shift grows by one after every letter. ' : '') + (W.off ? '' : 'Drag the wheel or tap the arrows.'));
   $('#wPrev').disabled = $('#wNext').disabled = W.off;
 }
 function rSend(R, loc) {
@@ -912,7 +906,7 @@ function rSend(R, loc) {
   setHTML($('#sOrders'), cf.orders.map((o, i) => '<button type="button" class="ord' + (i === loc.order ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === loc.order) + '">' + esc(o) + '</button>').join(''));
   const plain = loc.order >= 0 ? cf.orders[loc.order] : '', k = W.k(), ok = k === R.h.key, chk = $('#sChk');
   chk.classList.toggle('ok', ok);
-  setText(chk, 'Your wheel is set to today’s key, ' + R.h.key + '. It scrambles every letter by ' + R.h.key + ' places.');
+  setText(chk, 'Your wheel is already set to today’s key.');
   setText($('#sPlain'), plain || 'Pick one above'); $('#sPlain').classList.toggle('ph', !plain);
   setText($('#sCipher'), plain ? crypt(plain, k, cf.rotor, 1) : '—');
   W.hl(plain ? A.indexOf(plain[0]) : -1);
@@ -946,7 +940,7 @@ function rBrk(R, loc) {
   const btn = $('#bRun'); btn.disabled = !!run || jam || !Sync.canWrite;
   setText(btn, run ? 'Testing ' + run.k + '…' : jam ? 'Bombe jammed…' : 'Test setting ' + k);
   $('#bProg').style.width = run && run.ms ? Math.min(100, (t - run.t0) / run.ms * 100) + '%' : '0%';
-  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Turn the wheel and test settings, like Turing’s Bombe machine. It stops by itself on the right one.');
+  setText($('#bMsg'), jam ? 'Wrong reading. The Bombe is jammed for ' + Math.ceil((loc.jam - t) / 1000) + ' s.' : tested.includes(k) && k > 0 ? 'Already tested ' + k + '. Its result is in the list below.' : 'Turn the wheel, then test. Like Turing’s Bombe, it stops on the right setting.');
   setHTML($('#bKeys'), Array.from({length: 25}, (_, i) => '<i class="' + (tested.includes(i + 1) ? 't' : '') + (k === i + 1 ? ' cur' : '') + '">' + (i + 1) + '</i>').join(''));
   const cnt = {}; for (const c of s.cipher) if (c !== ' ') cnt[c] = (cnt[c] || 0) + 1;
   const top = Object.entries(cnt).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 5), mx = top.length ? top[0][1] : 1;
@@ -1112,7 +1106,7 @@ addEventListener('keydown', e => {
     const onBtn = t.closest && t.closest('button,a');
     if (e.key === 'PageDown' || e.key === 'ArrowRight' || (e.key === ' ' && !onBtn)) { e.preventDefault(); go(1); }
     else if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && WP && STAGES[S.host.stage][0] === 'machine') { e.preventDefault(); WP.turn(e.key === 'ArrowUp' ? 1 : -1); }
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && WP && STAGES[S.host.stage][0] === 'hook') { e.preventDefault(); WP.turn(e.key === 'ArrowUp' ? 1 : -1); }
   } else if (ROLES[role] && W && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); W.turn(e.key === 'ArrowRight' ? 1 : -1); }
 });
 
