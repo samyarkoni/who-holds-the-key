@@ -137,7 +137,23 @@ button{font:inherit;color:inherit}
 .dim{color:var(--mute)}
 .q{font-size:clamp(32px,4.3vw,70px)}
 .q.fin{font-size:clamp(40px,6vw,96px);max-width:16ch}
-.mside .q{font-size:clamp(30px,3.6vw,58px)}
+.mside .q{font-size:clamp(30px,3.6vw,58px);transition:color .4s}
+.hrow{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px)}
+.hrow .lock{width:clamp(48px,4.6vw,76px);height:auto;aspect-ratio:48/58;transition:color .4s}
+[data-s=hook] .wbox{position:relative;transition:filter .6s}
+[data-s=hook] .w-i{transition:fill .5s}
+[data-s=hook].unlocked .wbox{--wc:var(--green);--won:#fff;filter:drop-shadow(0 0 34px color-mix(in srgb,var(--green) 60%,transparent))}
+[data-s=hook].unlocked .q{color:var(--green)}
+[data-s=hook].unlocked .lock{color:var(--green)}
+[data-s=hook].unlocked .tape{box-shadow:0 0 0 6px var(--green),0 0 70px color-mix(in srgb,var(--green) 55%,transparent),0 16px 32px -20px #000a}
+[data-s=hook].unlocked .mstate{color:var(--green)}
+[data-s=hook].boom .q{animation:popg .8s cubic-bezier(.2,1.6,.4,1) both}
+[data-s=hook].boom .wbox::after{content:"";position:absolute;inset:0;border-radius:50%;border:6px solid var(--green);animation:ripple 1.1s ease-out both;pointer-events:none}
+@keyframes popg{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+@keyframes ripple{from{transform:scale(.9);opacity:1}to{transform:scale(1.7);opacity:0}}
+.gflash{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(circle at 35% 50%,color-mix(in srgb,var(--green) 70%,transparent),color-mix(in srgb,var(--green) 18%,transparent) 55%,transparent 80%)}
+.gflash.go{animation:gflash 1.3s ease-out both}
+@keyframes gflash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
 .pstart{display:grid;place-content:center;justify-items:start;gap:20px;padding:6vw max(4vw,16px);max-width:900px;margin:0 auto}
 .pstart h2{font-size:clamp(40px,5vw,72px)}
 .pnav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);border-top:1px solid var(--line)}
@@ -198,6 +214,7 @@ button{font:inherit;color:inherit}
 .tlc p{font-size:clamp(17px,1.5vw,24px);max-width:38ch}
 @media(max-width:860px){.mgrid,.rgrid,.wgrid,.teams,.frames,.tl{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:10px minmax(0,7em) minmax(0,1fr) 26px;gap:10px}}
 </style>
+<div class="gflash" id="gFlash" aria-hidden="true"></div>
 <main id="proj" hidden>
   <div id="pStart" class="pstart">
     <h2>Who holds the key?</h2>
@@ -209,7 +226,7 @@ button{font:inherit;color:inherit}
       <div class="mgrid">
         <div class="wbox" id="wProj"></div>
         <div class="mside">
-          <h2 class="q" id="hLine"></h2>
+          <div class="hrow"><span class="lock big" id="hLock"><svg viewBox="0 0 48 58" aria-hidden="true"><path class="sh" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="6" y="26" width="36" height="29" rx="6" fill="currentColor"/><circle class="kh" cx="24" cy="38" r="4"/><rect class="kh" x="22" y="40" width="4" height="8" rx="2"/></svg></span><h2 class="q" id="hLine"></h2></div>
           <div class="tape lg" id="tMach"></div>
           <p class="mstate" id="mState"></p>
         </div>
@@ -757,7 +774,8 @@ function makeWheel(box, opt = {}) {
 
 /* ---------- sound (projector only) ---------- */
 let AC = null, sound = true;
-addEventListener('pointerdown', () => { if (role !== 'projector') return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, true);
+const wakeAudio = () => { if (role !== 'projector') return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} };
+addEventListener('pointerdown', wakeAudio, true); addEventListener('keydown', wakeAudio, true);
 function beep(f, d = .1, vol = .22) {
   if (!sound || !AC || AC.state !== 'running') return;
   try { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .05); } catch (e) {}
@@ -819,8 +837,21 @@ function renderProj() {
   if (sid === 'hook') {
     if (!WP) WP = makeWheel($('#wProj'), {onTurn: paint});
     const k = WP.k(), pt = crypt(introCipher, k, false, -1), open = k === SCRIPT.introKey;
-    tape($('#tMach'), pt); $('#tMach').classList.toggle('open', open); WP.hl(A.indexOf(pt[0]));
+    tape($('#tMach'), pt, open); $('#tMach').classList.toggle('open', open); WP.hl(open ? -1 : A.indexOf(pt[0]));
     setText($('#hLine'), open ? 'Now you can.' : SCRIPT.hookLine);
+    if (open !== !!P.hookOpen) {
+      P.hookOpen = open;
+      const sec = $('[data-s="hook"]'), lk = $('#hLock'), sh = $('.sh', lk);
+      sec.classList.toggle('unlocked', open); sec.classList.remove('boom');
+      WP.mark(open ? [...new Set([...pt].filter(c => A.includes(c)).map(c => A.indexOf(c)))] : []);
+      if (open) {
+        void sec.offsetWidth; sec.classList.add('boom');
+        const f = $('#gFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+        const t0 = performance.now(), step = t => { const q = Math.min(1, (t - t0) / 550), e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); sh.setAttribute('transform', 'translate(0 ' + (-8 * e) + ') rotate(' + (30 * e) + ' 34 26)'); if (q < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+        [523, 659, 784, 1047].forEach((f2, i) => setTimeout(() => beep(f2, i === 3 ? .5 : .14, .2), i * 110));
+      } else sh.removeAttribute('transform');
+    }
     setText($('#mState'), open ? 'The key is ' + k + '. Whoever has it can read the message.' : k === 0 ? 'Press ↑ to turn the wheel.' : 'Setting ' + k + ': still nonsense.');
   }
   if (sid === 'round') renderRound();
