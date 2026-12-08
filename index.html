@@ -166,6 +166,9 @@ button{font:inherit;color:inherit}
 .mside{display:grid;gap:16px}
 .mside h2{font-size:clamp(24px,2.6vw,42px)}
 .mstate{font-weight:700;font-size:clamp(17px,1.5vw,24px)}
+.mstate.keyline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.mstate.keyline b{font:900 clamp(26px,3vw,48px)/1.1 var(--fh);font-stretch:125%}
+.mstate.keyline span{font-weight:600}
 .rotor{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:16px}
 .rrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:16px;align-items:center}
 .rrow span{color:var(--mute);font-weight:600}
@@ -852,7 +855,9 @@ function renderProj() {
         [523, 659, 784, 1047].forEach((f2, i) => setTimeout(() => beep(f2, i === 3 ? .5 : .14, .2), i * 110));
       } else sh.removeAttribute('transform');
     }
-    setText($('#mState'), open ? 'The key is ' + k + '. Whoever has it can read the message.' : k === 0 ? 'Press ↑ to turn the wheel.' : 'Setting ' + k + ': still nonsense.');
+    const ms = $('#mState'); ms.classList.toggle('keyline', open);
+    if (open) setHTML(ms, '<b>Decryption key = ' + k + '</b> <span>(each letter shifts back ' + k + ' places)</span>');
+    else setHTML(ms, esc(k === 0 ? 'Press ↑ to turn the wheel.' : 'Setting ' + k + ': still nonsense.'));
   }
   if (sid === 'round') renderRound();
 
